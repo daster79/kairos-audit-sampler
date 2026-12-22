@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Kairos Audit Sampler Contributors
+
+name: Publish npm Package (kairos-audit-sampler)
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-npm:
+    name: Test, Typecheck & Publish kairos-audit-sampler to npm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Run unit tests & conformance emitter
+        run: |
+          npm test
+          node test/emit_conformance.mjs >/dev/null
+
+      - name: Verify bundled TypeScript declarations (tsc --strict --noEmit)
+        run: |
+          set -euo pipefail
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+          npm pack --pack-destination "$STAGE"
+          cd "$STAGE"
+          npm init -y >/dev/null
+          npm pkg set type=module
+          npm install --no-audit --no-fund ./kairos-audit-sampler-*.tgz typescript @types/node
+          cat <<'EOF' > check.ts
+          import {
+            computeAuditBucket,
+            createAuditSampler,
+            sha256DomainHex,
+            shouldAudit,
+            type AuditDecision,
+            type AuditSampler,
+          } from "kairos-audit-sampler";
+          const sampler: AuditSampler = createAuditSampler({
+            room: "kairos-r4-mainnet",
+            genesisId: "kairos-genesis-2026-v1",
+            defaultRateBps: 800,
+          });
+          const dec: AuditDecision = sampler.evaluate("job-deterministic-001", "peer-alpha-01", "epoch-2026-block-2");
+          const b1: number = computeAuditBucket(
+            "kairos-r4-mainnet",
+            "kairos-genesis-2026-v1",
+            "job-deterministic-001",
+            "peer-alpha-01",
+            "epoch-2026-block-26581",
+          );
+          const ok: boolean = shouldAudit(
+            "kairos-r4-mainnet",
+            "kairos-genesis-2026-v1",
+            "job-deterministic-001",
+            "peer-alpha-01",
+            "epoch-2026-block-2",
+            800,
+          );
+          const lineage: string = sha256DomainHex("kairos-founder-lineage-v2", "kairos-r4-mainnet|peer-alpha-01");
+          if (b1 !== 8147 || dec.bucket !== 356 || !dec.audit || !ok || !lineage.startsWith("cea95e4972e6084a")) {
+            throw new Error("mismatch");
+          }
+          EOF
+          npx tsc --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --types node check.ts
+          node check.ts
+
+      - name: Publish to npmjs.org
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public

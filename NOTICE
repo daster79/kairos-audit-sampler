@@ -1,0 +1,11 @@
+Kairos Audit Sampler
+Copyright (c) 2026 Kairos Audit Sampler Contributors
+
+This product is a clean-room, zero-dependency open-source software package
+released under the MIT License (see LICENSE).
+
+All cryptographic primitives (FIPS 180-4 SHA-256), delimiter-hardened input
+validation, NUL-delimited domain hashing, and 7-language conformance suites
+(JavaScript/TypeScript ESM, Java 21, ISO C11, C++20, Go, Rust, and Python 3)
+are implemented solely using standard language runtimes or self-contained
+clean-room source code with zero external runtime dependencies.

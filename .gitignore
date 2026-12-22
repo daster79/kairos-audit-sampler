@@ -1,0 +1,19 @@
+# Build outputs & bytecode
+*.class
+*.o
+*.out
+*.exe
+*.tgz
+__pycache__/
+*.py[cod]
+target/
+build/
+dist/
+
+# Node & local IDE artifacts
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "Kairos Audit Sampler: Delimiter-Hardened Deterministic SHA-256 Spot-Audit Sampler"
+message: "If you use kairos-audit-sampler, its formal proofs, or its 7-language conformance vectors in research or production systems, please cite this repository."
+type: software
+authors:
+  - name: "Kairos Audit Sampler Contributors"
+version: "1.0.0"
+date-released: "2026-12-22"
+license: MIT
+repository-code: "https://github.com/daster79/kairos-audit-sampler"
+keywords:
+  - audit-sampling
+  - deterministic-sampling
+  - sha256
+  - domain-separation
+  - distributed-systems
+  - verifiable-computing
+  - security
+  - polyglot-conformance
+abstract: >-
+  Kairos Audit Sampler is a zero-dependency, MIT-licensed deterministic SHA-256
+  spot-audit sampler and NUL-delimited domain hashing library with formal proofs
+  of preimage injectivity and exact modulo uniformity (< 5.4e-16 TVD over 10,000
+  basis-point buckets), hardened against pipe delimiter injection, pre-trim NUL
+  and C0 control trim bypasses, and UTF-16 vs UTF-8 identifier length differentials.
+  Bit-for-bit parity is verified across 7 languages: JavaScript/TypeScript (ESM),
+  Java 21, ISO C11, C++20, Go, Rust, and Python 3.

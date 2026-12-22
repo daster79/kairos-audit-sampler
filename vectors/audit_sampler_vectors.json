@@ -1,0 +1,191 @@
+{
+  "spec": "kairos-audit-sampler-v1",
+  "version": "1.0.0",
+  "license": "MIT",
+  "constants": {
+    "bps_denominator": 10000,
+    "max_id_utf8_bytes": 128,
+    "audit_select_prefix": "kairos-audit-select-v2",
+    "ascii_whitespace_bytes": [9, 10, 11, 12, 13, 32]
+  },
+  "fips_180_4_kats": [
+    {
+      "name": "empty_string",
+      "input": "",
+      "expected_sha256_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "abc",
+      "input": "abc",
+      "expected_sha256_hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "name": "nist_two_block",
+      "input": "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+      "expected_sha256_hex": "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    }
+  ],
+  "sha256_sampling_vectors": [
+    {
+      "name": "canonical_golden_8147",
+      "room": "kairos-r4-mainnet",
+      "genesis_id": "kairos-genesis-2026-v1",
+      "job_id": "job-deterministic-001",
+      "worker_id": "peer-alpha-01",
+      "epoch_entropy": "epoch-2026-block-26581",
+      "preimage": "kairos-audit-select-v2|kairos-r4-mainnet|kairos-genesis-2026-v1|job-deterministic-001|peer-alpha-01|epoch-2026-block-26581",
+      "expected_sha256_hex": "495cc3cd4f9c8013327c0fda902848d3d6b9d96f0e46bb6a4a27cea77fb2d4f4",
+      "expected_u64_be": "5286315349197488147",
+      "expected_bucket": 8147,
+      "expected_should_audit_at_800_bps": false
+    },
+    {
+      "name": "secondary_epoch_42",
+      "room": "kairos-r4-mainnet",
+      "genesis_id": "kairos-genesis-2026-v1",
+      "job_id": "job-deterministic-001",
+      "worker_id": "peer-alpha-01",
+      "epoch_entropy": "epoch-42",
+      "preimage": "kairos-audit-select-v2|kairos-r4-mainnet|kairos-genesis-2026-v1|job-deterministic-001|peer-alpha-01|epoch-42",
+      "expected_sha256_hex": "8b696745adfd85282fdf575a66abd9e934d930e7fd9add9e2602b112a59a56fe",
+      "expected_u64_be": "10045673992796079400",
+      "expected_bucket": 9400,
+      "expected_should_audit_at_800_bps": false
+    },
+    {
+      "name": "positive_audit_trigger",
+      "room": "kairos-r4-mainnet",
+      "genesis_id": "kairos-genesis-2026-v1",
+      "job_id": "job-deterministic-001",
+      "worker_id": "peer-alpha-01",
+      "epoch_entropy": "epoch-2026-block-2",
+      "preimage": "kairos-audit-select-v2|kairos-r4-mainnet|kairos-genesis-2026-v1|job-deterministic-001|peer-alpha-01|epoch-2026-block-2",
+      "expected_sha256_hex": "3d10203cf83b80d451826e49d4ab0b7fb8792d6f927168300e70c6ea25d09fd5",
+      "expected_u64_be": "4400052282175750356",
+      "expected_bucket": 356,
+      "expected_should_audit_at_800_bps": true
+    },
+    {
+      "name": "empty_epoch_entropy",
+      "room": "kairos-r4-mainnet",
+      "genesis_id": "kairos-genesis-2026-v1",
+      "job_id": "job-deterministic-001",
+      "worker_id": "peer-alpha-01",
+      "epoch_entropy": "",
+      "preimage": "kairos-audit-select-v2|kairos-r4-mainnet|kairos-genesis-2026-v1|job-deterministic-001|peer-alpha-01|",
+      "expected_sha256_hex": "aeb4a10380807dbe0e1a59c7cd552f6618a68b021bb5df49c4f73768f4dc2b6e",
+      "expected_u64_be": "12588863894820257214",
+      "expected_bucket": 7214,
+      "expected_should_audit_at_800_bps": false
+    },
+    {
+      "name": "c0_soh_non_aliasing",
+      "room": "kairos-r4-mainnet",
+      "genesis_id": "kairos-genesis-2026-v1",
+      "job_id": "\u0001job-deterministic-001",
+      "worker_id": "peer-alpha-01",
+      "epoch_entropy": "epoch-2026-block-26581",
+      "expected_sha256_hex": "56a08ddd351b94aeab05dd1af06d4f351652173ab7b24d7f239570ad36ed9aae",
+      "expected_u64_be": "6242145064753796270",
+      "expected_bucket": 6270,
+      "expected_should_audit_at_800_bps": false
+    },
+    {
+      "name": "c0_us_non_aliasing",
+      "room": "kairos-r4-mainnet",
+      "genesis_id": "kairos-genesis-2026-v1",
+      "job_id": "\u001fjob-deterministic-001",
+      "worker_id": "peer-alpha-01",
+      "epoch_entropy": "epoch-2026-block-26581",
+      "expected_sha256_hex": "f9b26387a0cd0c6a4fbbdada04ab943b77acdd2dfb65b7b0a6acd601503f7454",
+      "expected_u64_be": "17992552895468080234",
+      "expected_bucket": 234,
+      "expected_should_audit_at_800_bps": true
+    },
+    {
+      "name": "unicode_ideographic_space_non_aliasing",
+      "room": "kairos-r4-mainnet",
+      "genesis_id": "kairos-genesis-2026-v1",
+      "job_id": "\u3000job-deterministic-001",
+      "worker_id": "peer-alpha-01",
+      "epoch_entropy": "epoch-2026-block-26581",
+      "expected_sha256_hex": "999d2cd562a1376fbe15c0f8f233e6b8f24ac2aa0b4530a0870fd655f17e3f97",
+      "expected_u64_be": "11069052754140936047",
+      "expected_bucket": 6047,
+      "expected_should_audit_at_800_bps": false
+    },
+    {
+      "name": "utf8_128_byte_emoji_exact",
+      "room": "kairos-r4-mainnet",
+      "genesis_id": "kairos-genesis-2026-v1",
+      "job_id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "worker_id": "peer-alpha-01",
+      "epoch_entropy": "epoch-utf8-128",
+      "expected_sha256_hex": "e4e73acb511dbf02bc1f2ec940bc8343ebb84a7e0d8be4f3f5fdd8a0cc7937ca",
+      "expected_u64_be": "16494216805181406978",
+      "expected_bucket": 6978,
+      "expected_should_audit_at_800_bps": false
+    }
+  ],
+  "domain_hash_vectors": [
+    {
+      "name": "founder_lineage_alpha",
+      "domain": "kairos-founder-lineage-v2",
+      "payload": "kairos-r4-mainnet|peer-alpha-01",
+      "expected_sha256_hex": "cea95e4972e6084acf69912e7a1c3b4f6e56085098959c6098b654bad110b07c",
+      "expected_prefix_16": "cea95e4972e6084a"
+    },
+    {
+      "name": "domain_empty_payload",
+      "domain": "domain",
+      "payload": "",
+      "expected_sha256_hex": "9e8180f661aa5bc6db1c0baf864124f18afc6185c8c4695eb014337c03e8e747",
+      "expected_prefix_16": "9e8180f661aa5bc6"
+    }
+  ],
+  "statistical_uniformity_10k": {
+    "room": "kairos-r4-mainnet",
+    "genesis_id": "kairos-genesis-2026-v1",
+    "worker_id": "peer-alpha-01",
+    "epoch_entropy": "epoch-sample-test",
+    "job_id_template": "job-{i}",
+    "count": 10000,
+    "rate_bps": 800,
+    "expected_audited": 780,
+    "expected_bucket_sum": 50144436,
+    "binomial_bounds_800_bps": [720, 880],
+    "expected_deciles": [972, 1029, 960, 971, 990, 1043, 1063, 1012, 995, 965],
+    "chi_squared_df9_critical_p001": 21.666
+  },
+  "expected_canonical_conformance_output": {
+    "spec": "kairos-audit-sampler-v1",
+    "sha256_kat_ok": true,
+    "bucket_golden_8147": 8147,
+    "bucket_epoch42_9400": 9400,
+    "bucket_trigger_356": 356,
+    "bucket_ascii_trimmed": 8147,
+    "bucket_empty_entropy": 7214,
+    "bucket_c0_soh_non_alias": 6270,
+    "bucket_c0_us_non_alias": 234,
+    "bucket_unicode_space_non_alias": 6047,
+    "bucket_utf8_128_emoji": 6978,
+    "bucket_streaming_4096": 3974,
+    "should_audit_golden_800": false,
+    "should_audit_epoch42_800": false,
+    "should_audit_trigger_800": true,
+    "should_audit_boundary_eq_356": false,
+    "should_audit_boundary_gt_357": true,
+    "should_audit_rate_0": false,
+    "should_audit_rate_10000": true,
+    "founder_lineage_prefix": "cea95e4972e6084a",
+    "domain_empty_prefix": "9e8180f661aa5bc6",
+    "pipe_rejected": true,
+    "nul_rejected": true,
+    "c0_trim_bypass_rejected": true,
+    "utf8_129_byte_rejected": true,
+    "invalid_rate_rejected": true,
+    "uniformity_10k_audited_800": 780,
+    "uniformity_10k_bucket_sum": 50144436,
+    "uniformity_10k_ok": true
+  }
+}

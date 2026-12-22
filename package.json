@@ -1,0 +1,54 @@
+{
+  "name": "kairos-audit-sampler",
+  "version": "1.0.0",
+  "description": "Delimiter-hardened deterministic SHA-256 spot-audit sampler (< 5.4e-16 TVD uniformity, pre-trim pipe/NUL rejection, 128 UTF-8 byte identifier cap, NUL-delimited domain hashing) with zero external runtime dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src/index.mjs",
+    "src/index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daster79/kairos-audit-sampler.git"
+  },
+  "homepage": "https://github.com/daster79/kairos-audit-sampler#readme",
+  "bugs": {
+    "url": "https://github.com/daster79/kairos-audit-sampler/issues"
+  },
+  "author": "Kairos Audit Sampler Contributors",
+  "keywords": [
+    "audit",
+    "sampling",
+    "deterministic",
+    "sha256",
+    "cryptography",
+    "domain-separation",
+    "distributed-systems",
+    "verification",
+    "kairos",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

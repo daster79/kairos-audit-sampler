@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Kairos Audit Sampler Contributors
+
+name: Kairos Audit Sampler CI (7-Language Conformance)
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*"
+      - "go/v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-linux:
+    name: Verify 7/7 Languages & Strict TypeScript Tarball (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up OpenJDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Ensure GCC/G++ toolchains and print versions
+        run: |
+          set -euo pipefail
+          if ! command -v gcc >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y build-essential
+          fi
+          uname -a
+          javac -version
+          node --version
+          npm --version
+          go version
+          python3 --version
+          rustc --version
+          cc --version | head -n 1
+          c++ --version | head -n 1
+
+      - name: Run full 7-language conformance & clean-room hygiene suite
+        run: bash scripts/verify_all.sh
+
+      - name: Verify standalone npm tarball + TypeScript declarations (tsc --strict)
+        run: |
+          set -euo pipefail
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+          npm pack --pack-destination "$STAGE"
+          cd "$STAGE"
+          npm init -y >/dev/null
+          npm pkg set type=module
+          npm install --no-audit --no-fund ./kairos-audit-sampler-*.tgz typescript @types/node
+          cat <<'EOF' > check.ts
+          import {
+            AUDIT_SELECT_PREFIX,
+            BPS_DENOMINATOR,
+            MAX_ID_UTF8_BYTES,
+            computeAuditBucket,
+            createAuditSampler,
+            sha256DomainHex,
+            shouldAudit,
+            validateEpochEntropy,
+            validateIdentifier,
+            type AuditDecision,
+            type AuditSampler,
+            type AuditSamplerConfig,
+          } from "kairos-audit-sampler";
+
+          const cfg: AuditSamplerConfig = {
+            room: "kairos-r4-mainnet",
+            genesisId: "kairos-genesis-2026-v1",
+            defaultRateBps: 800,
+          };
+          const sampler: AuditSampler = createAuditSampler(cfg);
+          const b1: number = computeAuditBucket(
+            validateIdentifier(" kairos-r4-mainnet "),
+            "kairos-genesis-2026-v1",
+            "job-deterministic-001",
+            "peer-alpha-01",
+            validateEpochEntropy("epoch-2026-block-26581"),
+          );
+          const b2: number = sampler.bucket("job-deterministic-001", "peer-alpha-01", "epoch-42");
+          const dec: AuditDecision = sampler.evaluate("job-deterministic-001", "peer-alpha-01", "epoch-2026-block-2");
+          const trig: boolean = shouldAudit(
+            "kairos-r4-mainnet",
+            "kairos-genesis-2026-v1",
+            "job-deterministic-001",
+            "peer-alpha-01",
+            "epoch-2026-block-2",
+            800,
+          );
+          const lineage: string = sha256DomainHex("kairos-founder-lineage-v2", "kairos-r4-mainnet|peer-alpha-01");
+
+          if (
+            BPS_DENOMINATOR !== 10000 ||
+            MAX_ID_UTF8_BYTES !== 128 ||
+            AUDIT_SELECT_PREFIX !== "kairos-audit-select-v2" ||
+            b1 !== 8147 ||
+            b2 !== 9400 ||
+            dec.bucket !== 356 ||
+            !dec.audit ||
+            !trig ||
+            !lineage.startsWith("cea95e4972e6084a")
+          ) {
+            throw new Error("kairos-audit-sampler strict TS smoke check failed");
+          }
+          EOF
+          npx tsc --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --types node check.ts
+          node check.ts
